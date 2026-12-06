@@ -134,7 +134,8 @@ public class MiraEventsPlugin extends JavaPlugin implements TabExecutor, MiraEve
             long firstStart = Math.max(0L, eventsConfig.getLong(path + ".first-start-at", 0L));
             long repeatMs = Math.max(0L, eventsConfig.getLong(path + ".repeat-minutes", 0L)) * 60_000L;
             Set<Long> countdown = new LinkedHashSet<>();
-            for (Integer seconds : eventsConfig.getIntegerList(path + ".countdown-seconds")) if (seconds != null && seconds > 0) countdown.add(seconds.longValue());
+            List<Integer> configured = eventsConfig.contains(path + ".countdown-seconds") ? eventsConfig.getIntegerList(path + ".countdown-seconds") : (getConfig().contains("reminders.seconds") ? getConfig().getIntegerList("reminders.seconds") : List.of(900, 300, 60));
+            for (Integer seconds : configured) if (seconds != null && seconds > 0) countdown.add(seconds.longValue());
             EventDef def = new EventDef(id, display, enabled, durationMs, firstStart, repeatMs, countdown,
                     eventsConfig.getStringList(path + ".start-commands"), eventsConfig.getStringList(path + ".end-commands"),
                     eventsConfig.getString(path + ".start-broadcast", ""), eventsConfig.getString(path + ".end-broadcast", ""));
@@ -171,8 +172,12 @@ public class MiraEventsPlugin extends JavaPlugin implements TabExecutor, MiraEve
             long seconds = Math.max(0L, (millis + 999L) / 1000L);
             if (millis <= 0) {
                 startInternal(def, state, false);
-            } else if (def.countdownSeconds().contains(seconds) && state.lastCountdown != seconds) {
+            } else {
+                long previous = state.lastCountdown;
                 state.lastCountdown = seconds;
+                if (previous < 0) previous = seconds + 1;
+                final long upper = previous;
+                if (def.countdownSeconds().stream().noneMatch(t -> t >= seconds && t < upper)) continue;
                 String raw = getConfig().getString("messages.countdown", "&e%event% &7starts in &f%seconds%s&7.")
                         .replace("%event%", def.displayName()).replace("%seconds%", Long.toString(seconds));
                 broadcast(raw);
