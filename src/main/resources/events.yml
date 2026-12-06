@@ -5,7 +5,6 @@ events:
     duration-seconds: 900
     first-start-at: 0
     repeat-minutes: 0
-    countdown-seconds: [60, 30, 10, 5, 4, 3, 2, 1]
     start-broadcast: "&d&lEnhanced Airdrops &7has begun! &fMore crates and richer caches are inbound."
     end-broadcast: "&7Enhanced Airdrops has ended."
     start-commands: []
@@ -22,7 +21,6 @@ events:
     duration-seconds: 1200
     first-start-at: 0
     repeat-minutes: 0
-    countdown-seconds: [60, 30, 10, 5, 4, 3, 2, 1]
     start-broadcast: "&6&lMega Pinata &7is coming! &fThis one can take a beating."
     end-broadcast: "&7Mega Pinata event has ended."
     start-commands: []
@@ -36,7 +34,6 @@ events:
     duration-seconds: 1800
     first-start-at: 0
     repeat-minutes: 0
-    countdown-seconds: [60, 30, 10, 5, 4, 3, 2, 1]
     start-broadcast: "&c&lMob Frenzy &7has begun! &fNatural hostile spawns are surging."
     end-broadcast: "&7Mob Frenzy has ended."
     start-commands: []
@@ -50,7 +47,6 @@ events:
     duration-seconds: 1800
     first-start-at: 0
     repeat-minutes: 0
-    countdown-seconds: [60, 30, 10, 5, 4, 3, 2, 1]
     start-broadcast: "&a&lHarvest Rush &7has begun! &fCrops are growing faster."
     end-broadcast: "&7Harvest Rush has ended."
     start-commands: []
@@ -64,7 +60,6 @@ events:
     duration-seconds: 3600
     first-start-at: 0
     repeat-minutes: 0
-    countdown-seconds: [300, 60, 30, 10, 5, 4, 3, 2, 1]
     start-broadcast: "&6Weekend Sale has begun!"
     end-broadcast: "&7Weekend Sale has ended."
     start-commands:
