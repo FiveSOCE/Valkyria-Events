@@ -134,7 +134,13 @@ public class MiraEventsPlugin extends JavaPlugin implements TabExecutor, MiraEve
             long firstStart = Math.max(0L, eventsConfig.getLong(path + ".first-start-at", 0L));
             long repeatMs = Math.max(0L, eventsConfig.getLong(path + ".repeat-minutes", 0L)) * 60_000L;
             Set<Long> countdown = new LinkedHashSet<>();
-            List<Integer> configured = eventsConfig.contains(path + ".countdown-seconds") ? eventsConfig.getIntegerList(path + ".countdown-seconds") : (getConfig().contains("reminders.seconds") ? getConfig().getIntegerList("reminders.seconds") : List.of(900, 300, 60));
+            List<Integer> configured = getConfig().getIntegerList("reminders.seconds");
+            if (!getConfig().contains("reminders.seconds")) configured = List.of(900, 300, 60);
+            if (eventsConfig.contains(path + ".countdown-seconds")) configured = eventsConfig.getIntegerList(path + ".countdown-seconds");
+            // Migrate the two original bundled countdown lists at runtime; preserve other custom overrides.
+            if (configured.equals(List.of(60, 30, 10, 5, 4, 3, 2, 1)) || configured.equals(List.of(300, 60, 30, 10, 5, 4, 3, 2, 1))) {
+                configured = getConfig().contains("reminders.seconds") ? getConfig().getIntegerList("reminders.seconds") : List.of(900, 300, 60);
+            }
             for (Integer seconds : configured) if (seconds != null && seconds > 0) countdown.add(seconds.longValue());
             EventDef def = new EventDef(id, display, enabled, durationMs, firstStart, repeatMs, countdown,
                     eventsConfig.getStringList(path + ".start-commands"), eventsConfig.getStringList(path + ".end-commands"),
@@ -151,7 +157,11 @@ public class MiraEventsPlugin extends JavaPlugin implements TabExecutor, MiraEve
             } else if (repeatMs == 0 && next > 0 && next < now && !active) {
                 next = 0;
             }
-            states.put(id, new RuntimeState(active, activeUntil, next));
+            RuntimeState loaded = new RuntimeState(active, activeUntil, next);
+            if (next == stateConfig.getLong("events." + id + ".next-start", -1L)) {
+                loaded.sentCountdowns.addAll(stateConfig.getLongList("events." + id + ".sent-countdowns"));
+            }
+            states.put(id, loaded);
         }
         saveState();
     }
@@ -177,7 +187,9 @@ public class MiraEventsPlugin extends JavaPlugin implements TabExecutor, MiraEve
                 state.lastCountdown = seconds;
                 if (previous < 0) previous = seconds + 1;
                 final long upper = previous;
-                if (def.countdownSeconds().stream().noneMatch(t -> t >= seconds && t < upper)) continue;
+                if (def.countdownSeconds().stream().noneMatch(t -> t >= seconds && t < upper && !state.sentCountdowns.contains(t))) continue;
+                def.countdownSeconds().stream().filter(t -> t >= seconds && t < upper).forEach(state.sentCountdowns::add);
+                saveState();
                 String raw = getConfig().getString("messages.countdown", "&e%event% &7starts in &f%seconds%s&7.")
                         .replace("%event%", def.displayName()).replace("%seconds%", Long.toString(seconds));
                 broadcast(raw);
@@ -243,6 +255,7 @@ public class MiraEventsPlugin extends JavaPlugin implements TabExecutor, MiraEve
         state.active = true;
         state.activeUntil = now + def.durationMs();
         state.lastCountdown = -1;
+        state.sentCountdowns.clear();
         advanceNext(def, state, now);
         dispatch(def.startCommands());
         getServer().getPluginManager().callEvent(
@@ -297,6 +310,7 @@ public class MiraEventsPlugin extends JavaPlugin implements TabExecutor, MiraEve
             String path = "events." + entry.getKey();
             stateConfig.set(path + ".active-until", entry.getValue().active ? entry.getValue().activeUntil : 0L);
             stateConfig.set(path + ".next-start", entry.getValue().nextStart);
+            stateConfig.set(path + ".sent-countdowns", new ArrayList<>(entry.getValue().sentCountdowns));
         }
         try { stateConfig.save(stateFile); } catch (IOException ex) { getLogger().severe("Could not save state.yml: " + ex.getMessage()); }
     }
@@ -436,6 +450,7 @@ public class MiraEventsPlugin extends JavaPlugin implements TabExecutor, MiraEve
         private long activeUntil;
         private long nextStart;
         private long lastCountdown = -1;
+        private final Set<Long> sentCountdowns = new HashSet<>();
         private RuntimeState(boolean active, long activeUntil, long nextStart) { this.active = active; this.activeUntil = activeUntil; this.nextStart = nextStart; }
     }
 
