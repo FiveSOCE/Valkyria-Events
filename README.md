@@ -9,7 +9,7 @@ Central Mira event, announcement and safe restart scheduler.
 | **Paper 1.18.2** | 17 | `MiraEvents_1.18.2.jar` | [Download 1.18.2 JAR](https://github.com/FiveSOCE/Valkyria-Events/releases/download/dev-1.18.2/MiraEvents_1.18.2.jar) |
 | **Paper 1.21.11–26.3** | Java 21 baseline; Paper 26.3 requires Java 25 | `ValkyriaEvents_1.21.11-26.3.jar` | [Download modern ValkyriaEvents JAR](https://github.com/FiveSOCE/Valkyria-Events/releases/download/valkyria-modern-1.21.11-26.3/ValkyriaEvents_1.21.11-26.3.jar) |
 
-**Build status:** Modern compatibility jobs, baseline build and release download verification passed in CI. In-game testing remains outstanding.
+**Build status:** Latest update tracked in [GitHub Actions](https://github.com/FiveSOCE/Valkyria-Events/actions/runs/47662739500). Verify successful publication before installing. In-game testing remains outstanding.
 
 **Installation:** Back up plugin data, remove older JAR copies and install only the build matching your server. Never install both builds together.
 
@@ -31,6 +31,10 @@ Bundled presets:
 
 
 ValkyriaEvents is the central scheduled-event and server-operations controller for the Mira Paper server suite. It manages recurring/manually triggered gameplay events, rotating announcements, countdowns, persistent event state, command chains, and safe server restart scheduling.
+
+## Scheduled event reminders
+
+Modern scheduled events use `reminders.seconds: [900, 300, 60]` in config.yml. Per-event countdown overrides are supported; the two original bundled countdown lists are treated as inherited defaults. Sent thresholds are persisted per scheduled occurrence. Restart countdowns are unaffected. Immediate manual starts do not send advance reminders. The default countdown message uses seconds.
 
 ## Dependencies and installation
 
